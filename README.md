@@ -1,5 +1,9 @@
 # Khazar
 
+## Building
+
+To build Khazar, clone the repository using `git clone https://github.com/Voctl/Khazar.git` and enter the project directory with `cd Khazar`. The build environment requires GNU Make, GCC, G++, NASM, GNU Binutils, GRUB 2 with Multiboot2 support, and Xorriso. Run `make iso` to compile the kernel, link the resulting objects, and generate the bootable `khazar.iso` image. To launch the system in QEMU, run `make run`. The default configuration uses two virtual CPUs, 2 GiB of memory, KVM acceleration, and the repository's `disk.img` as a virtual hard disk. To remove generated build artifacts, run `make clean`.
+
 Khazar is an independent hobby operating system for the x86-64 architecture, written primarily in C and C++, with assembly used for architecture-specific operations. It is developed from scratch as an exploration of operating system design, low-level programming, and computer architecture. The project is not based on Linux or BSD and maintains its own kernel, boot process, memory management, hardware interfaces, and system components.
 
 The system boots through GRUB using the Multiboot2 protocol. Its initial loader establishes the environment required for x86-64 long mode, prepares the initial page tables, enables paging, configures the processor's execution environment, and transfers control to the kernel. The kernel performs its own initialization, including the Global Descriptor Table, Interrupt Descriptor Table, interrupt service routines, and Programmable Interrupt Controller configuration. Hardware interrupts are used for keyboard input and timer events, providing the foundation for further kernel development.
