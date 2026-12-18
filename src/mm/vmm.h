@@ -31,8 +31,12 @@
 #define PML4E_WRITABLE (1ULL << 1)
 #define PML4E_USER     (1ULL << 2)
 
-/* Global Page Directory */
-extern uint64_t *kernel_pml4;
+/* 
+ * Kernel PML4 page directory base.
+ * Defined in vmm.c - 4-level page table for the kernel.
+ * Used by vmm_map(), vmm_get_phys(), and vmm_enable_paging().
+ */
+extern uint64_t kernel_pml4[512];
 
 /* Initialize virtual memory mapping */
 void vmm_init(uint64_t mem_end);

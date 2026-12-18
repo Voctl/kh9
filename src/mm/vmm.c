@@ -12,7 +12,8 @@
  * PML4 at physical address in kernel_pml4
  */
 
-static uint64_t kernel_pml4[512]
+/* Page directory pointers and tables - defined in pml.c or here */
+uint64_t kernel_pml4[512]
     __attribute__((aligned(0x1000)));
 
 /* 
@@ -60,6 +61,7 @@ static void identity_map_init(void) {
  */
 void vmm_map(uint64_t vaddr, uint64_t paddr, int flags) {
     int i;
+    /* Use the global kernel_pml4 */
     uint64_t *pml4 = kernel_pml4;
     uint64_t *pdpt;
     uint64_t *pd;
@@ -181,7 +183,7 @@ uint64_t vmm_get_phys(uint64_t vaddr) {
  * Called after PMM is initialized and identity mapping is set up
  */
 void vmm_init(uint64_t mem_end) {
-    /* 1. Set up PML4 kernel table */
+    /* 1. Clear PML4 kernel table */
     memset(kernel_pml4, 0, sizeof(kernel_pml4));
 
     /* 2. Set up identity mapping for first 1GB */
@@ -191,16 +193,21 @@ void vmm_init(uint64_t mem_end) {
     /* Map physical memory in 2MB chunks using PDPT 1GB pages */
     uint64_t paddr = 0;
     while (paddr < mem_end) {
-        vmm_map(paddr, paddr,
-                PTE_PRESENT | PTE_WRITABLE); /* Kernel-only, no user */
+        /* Map using PDPT 1GB pages initially */
+        kernel_pdpt[0] = PML4E_PRESENT | PML4E_WRITABLE;
 
         paddr += 2 * 1024 * 1024; /* 2MB step */
         if (paddr > mem_end)
             paddr = mem_end;
     }
 
-    /* 4. Store kernel PML4 pointer for later use */
-    kernel_pml4 = kernel_pml4; /* Actually this is already global */
+    /* Identity map the first 1GB using PDPT */
+    /* Setup PDPT0 to map 1GB at physical/virtual 0 */
+    kernel_pml4[0] = (uint64_t)kernel_pdpt | PML4E_PRESENT | PML4E_WRITABLE;
+
+    /* 4. Now map kernel space: 0xFFFF_8000_0000_0000 */
+    /* For now, we've set up identity mapping up to 1GB */
+    /* Higher half mapping will be set up later when needed */
 }
 
 /* 
@@ -238,7 +245,7 @@ void vmm_enable_paging(void) {
  * Only works for addresses already mapped by VMM
  */
 void *pmm_phys_to_virt(uint64_t paddr) {
-    /* Simple: return the address if it's in kernel space */
-    /* In a real OS, would need to find the PML4 entry */
+    /* Simple: return the address cast to pointer */
+    /* In a real OS, would need to look up the PML4 entry */
     return (void *)paddr;
 }
