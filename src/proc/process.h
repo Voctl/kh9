@@ -6,9 +6,7 @@
 #define PROCS_MAX 16
 #define STACK_SIZE 8192 // 8KB Kernel Stack
 
-/* Process states (i toke this from :
- * https://github.com/mit-pdos/xv6-riscv/blob/riscv/kernel/proc.h )
- */
+/* Process states */
 typedef enum {
     PROC_UNUSED = 0,
     PROC_EMBRYO,
@@ -20,7 +18,10 @@ typedef enum {
     PROC_EXITED = 5
 } proc_state_t;
 
-// x86_64 Context (for switch.s file :DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD)
+/* Priority: 0 = highest, 9 = lowest */
+#define PRIO_MAX 10
+
+/* Process context for switch.s */
 struct context {
     U64 r15;
     U64 r14;
@@ -40,23 +41,25 @@ struct context {
     U64 rflags;
 };
 
+/* Process state */
 struct proc {
-    I64 pid;                     // Proses ID
-    proc_state_t state;          // Proses state
+    I64 pid;                     // Process ID
+    proc_state_t state;          // Process state
+    I64 priority;                // Priority (0=highest, 9=lowest)
     U64 sp;                      // Stack Pointer (RSP)
     U8 stack[STACK_SIZE];        // Kernel Stack (8KB)
 
-    U64 sleep_ticks;             // sleep time
-    I64 exit_code;               // exit code
-    char name[16];               // for debug
+    U64 sleep_ticks;             // Sleep timer ticks
+    I64 exit_code;               // Exit code
+    char name[16];               // Process name for debugging
 
-    struct proc *next;           // Ready Queue
+    struct proc *next;           // Next in ready queue
 };
 
-// switch.s
+// Switch context between processes
 extern void switch_context(U64 *prev_sp, U64 *next_sp);
 
-// process.c funcs
+/* Process functions */
 U0 proc_init(U0);
 struct proc *createp(U64 entryp);
 U0 yield(U0);
