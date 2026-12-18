@@ -20,6 +20,3 @@ STR8_C echo();
 extern const struct shell_command commands[];
 extern const size_t command_count;
 
-U0 cmd_diskread(char *args);
-U0 cmd_dir(char *args);
-U0 cmd_type(char *args);

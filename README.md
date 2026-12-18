@@ -1,63 +1,23 @@
-<p align="center">
+# Khazar
 
-<pre>
-       ____
-     /      \
-    /   ____/
-   /   /                                                           
-  |   |                                                 KHAZAR OPERATION SYSTEM
-  |   |__________                                             by Voctl
-  \              \
-   \______________\
-</pre>
+Khazar is an independent hobby operating system for the x86-64 architecture, written primarily in C and C++, with assembly used for architecture-specific operations. It is developed from scratch as an exploration of operating system design, low-level programming, and computer architecture. The project is not based on Linux or BSD and maintains its own kernel, boot process, memory management, hardware interfaces, and system components.
 
-<h1>KHAZAR</h1>
-a hobby <b>x86_64</b> OS wrote from scratch in C + asm.<br>
-no linux, no bsd, no forks. just grub, my kernel, and way too many late nights with intel manuals.<br>
-started this when i was 15, genuinely just to see if i could. best decision of my life fr.
+The system boots through GRUB using the Multiboot2 protocol. Its initial loader establishes the environment required for x86-64 long mode, prepares the initial page tables, enables paging, configures the processor's execution environment, and transfers control to the kernel. The kernel performs its own initialization, including the Global Descriptor Table, Interrupt Descriptor Table, interrupt service routines, and Programmable Interrupt Controller configuration. Hardware interrupts are used for keyboard input and timer events, providing the foundation for further kernel development.
 
-</p>
+Memory management is handled internally by the kernel. The Physical Memory Manager parses the memory map supplied by the bootloader and uses a bitmap to track physical page frames, allowing the kernel to allocate and release physical memory. A separate kernel heap provides dynamic allocation through a boundary-tag allocator, with support for splitting and merging memory blocks. These components form the basis of the kernel's memory management infrastructure.
 
-<div align="center">
+Hardware interaction is implemented through architecture-specific interfaces and individual drivers. The current system includes VGA text-mode output, configurable 80×25 and 80×50 display modes, PS/2 keyboard input, Programmable Interval Timer support, and PC speaker output. The kernel also recognizes framebuffer information supplied by Multiboot2 and exposes low-level x86 port I/O operations for direct hardware communication.
 
-<img src="docs/shell.png" height="140"> &nbsp; <img src="https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fmedia1.tenor.com%2Fm%2FlUU2wbgHrioAAAAC%2Fkonata-luckystar.gif&f=1&nofb=1" height="140">
-</div>
+Storage support is built around an ATA PIO driver and an experimental FAT16 implementation. The ATA interface provides sector-level disk read and write operations. On top of it, the FAT16 implementation handles filesystem initialization, BIOS Parameter Block parsing, root-directory traversal, file lookup, and file reading. The current filesystem implementation is intentionally limited and does not provide complete FAT16 compatibility, long filename support, or directory traversal.
 
-custom vga text mode driver, ps/2 keyboard, pit timer, interactive `~#` prompt — all hand written, no copypasta ngl.
+Khazar includes a small interactive command-line shell that runs directly inside the kernel. It provides basic system utilities for inspecting memory, accessing disk sectors, displaying system information, interacting with the FAT16 filesystem, and controlling available hardware features. Keyboard input is handled through the kernel's PS/2 driver, with basic editing and cursor navigation. Shell commands execute in kernel context rather than as independent user-space applications.
 
-<p align="center">
-<img src="docs/os-layer-stack.png" width="450">
-<br>
-<sub>the layer stack — from hardware to userspace, all in ~2k lines</sub>
-</p>
+The repository also contains experimental process-management code, including process structures, kernel stacks, scheduling primitives, and an x86-64 context-switching implementation. These components represent ongoing work rather than a complete multitasking environment. Khazar does not currently provide a general-purpose user-space runtime, a complete scheduling subsystem, POSIX compatibility, or a networking stack.
 
-**features:** x86_64 long mode (grub/multiboot) · gdt/idt/pic/isr-irq · bitmap pmm + kernel heap · vga text mode · interactive shell
+The project is intended to remain understandable and suitable for studying the implementation details of an operating system. Its development focuses on understanding the mechanisms behind kernels instead of building upon an existing general-purpose operating system. Architectural decisions, memory management, interrupt handling, and hardware interfaces are implemented at the kernel level, keeping the relationship between software and hardware explicit.
 
-about 2,000 lines. linux has 30 million. i understand all 2,000 of mine. and thats the point, yo king.
+Khazar can be built from source on a Linux development environment with GNU Make, GCC, G++, NASM, GNU Binutils, GRUB utilities, and the tools required to generate a bootable ISO image. Running make iso compiles and links the kernel and produces khazar.iso. The repository includes a QEMU run target that launches the resulting image with two virtual CPUs, 2 GiB of memory, and the included disk image. The default configuration uses KVM acceleration, a GTK display, and ALSA audio support. Generated build artifacts can be removed using make clean.
 
-## build
+QEMU is the recommended environment for experimenting with Khazar. The project is experimental and is not intended for production systems or everyday use. Its current implementation has limitations, and hardware compatibility outside the virtualized development environment should not be assumed.
 
-<img src="https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fmedia1.tenor.com%2Fm%2FAq8PrtQFqrsAAAAd%2Fkonata-konata-happy.gif&f=1&nofb=1" height="60">
-
-```bash
-just use release iso because of the versions of tools there is some problem like GP
-git clone https://github.com/Voctl/Khazar.git
-cd khazar
-make iso        # compile + link -> khazar.iso
-make run        # build and run in QEMU
-make clean      # nuke build artifacts
-```
-
-needs: `gcc` `nasm` `ld` `grub-mkrescue` `qemu-system-x86_64` `mtools & dosfstools` — missing any? `apt install` that shi fr.
-
-## why its free
-
-<img src="docs/rms_speak.jpg" width="90" align="left">
-
-GPL-3.0, proudly. **fuck closed source** — proprietary software is malware, straight up. your EULA is toilet paper. if you cant read the code running on your machine, you dont own your machine. fork it, fix it, break it, make it yours. no blobs, no backdoors dressed as features. free software or perish fr.
-
-<br clear="all">
-
-[GPL-3.0](LICENSE) — copyright (C) 2025 **Denis Gulmammadov**
-
-that "no warranty" bit is doing heavy lifting. this OS will eat your hard drive if you boot it on real hardware. i did. it did. live and learn.
+The ATA PIO driver includes code adapted from CDos-x86 by Kanan Majidzada, with attribution retained in the original source file. Khazar is distributed under the GNU General Public License, version 3. The complete license is available in the repository's LICENSE file.
