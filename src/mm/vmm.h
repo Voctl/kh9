@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stdint.h>
 #include "types.h"
 
 /* Page size: 4KB */

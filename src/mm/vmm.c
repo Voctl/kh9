@@ -1,4 +1,5 @@
 #include "vmm.h"
+#include <stdint.h>
 #include "pmm.h"
 #include "pml.h"
 #include "../kernel/panic.h"
@@ -12,7 +13,7 @@
  */
 
 static uint64_t kernel_pml4[512]
-    __attribute__((aligned(PG_SIZE)));
+    __attribute__((aligned(0x1000)));
 
 /* 
  * Identity mapping: the first 2MB (0x0 - 0x200000)
@@ -21,7 +22,7 @@ static uint64_t kernel_pml4[512]
  */
 
 static uint64_t kernel_pdpt[512]
-    __attribute__((aligned(PG_SIZE)));
+    __attribute__((aligned(0x1000)));
 
 /* 
  * Kernel space mapping: 0xFFFF_8000_0000_0000 and up
@@ -30,7 +31,7 @@ static uint64_t kernel_pdpt[512]
  */
 
 static uint64_t kernel_pd[512]
-    __attribute__((aligned(PG_SIZE)));
+    __attribute__((aligned(0x1000)));
 
 /* 
  * Page tables for kernel mappings
@@ -39,7 +40,7 @@ static uint64_t kernel_pd[512]
  */
 
 static uint64_t kernel_pt[512]
-    __attribute__((aligned(PG_SIZE)));
+    __attribute__((aligned(0x1000)));
 
 /* 
  * Map physical [0, 2MB) to virtual [0, 2MB)
@@ -51,24 +52,6 @@ static void identity_map_init(void) {
 
     /* Set PDPT entry 0: 1GB page, physical 0x0, writable, user */
     kernel_pdpt[0] = PML4E_PRESENT | PML4E_WRITABLE | PTE_PS | PTE_GLOBAL;
-
-    /* Now set PDE entries for the first 2MB using 2MB pages? */
-    /* Actually with 1GB page, PDPT[0] covers 0x0 - 0x1000000 (1GB) */
-    /* But we only need first 2MB, so this is fine */
-}
-
-/* 
- * Map physical memory starting at 1MB boundary
- * Uses 4KB pages via PD -> PT hierarchy
- * Maps 0x100000 (1MB) to virtual 0x100000
- */
-
-static void kernel_map_init(void) {
-    /* Clear PD entries */
-    memset(kernel_pd, 0, sizeof(kernel_pd));
-
-    /* Set up PT entries for kernel memory */
-    /* We'll map kernel starting at HIGHER_KERNEL_OFFSET */
 }
 
 /* 
@@ -203,19 +186,11 @@ void vmm_init(uint64_t mem_end) {
 
     /* 2. Set up identity mapping for first 1GB */
     /* PDPT entry 0 covers 0x0 - 0x1000000 (1GB) */
-    /* We'll use 4KB pages via PD->PT for now */
+    /* We'll use 4KB pages via PD->PT hierarchy */
 
-    /* 3. Map kernel space: 0xFFFF_8000_0000_0000 */
-    /* This maps physical memory at high virtual addresses */
-
-    /* For now, set up a basic identity mapping using 1GB pages */
-    /* Actually, let's use the existing PMM-mapped memory */
-
-    /* Map physical memory in chunks using 4KB pages */
+    /* Map physical memory in 2MB chunks using PDPT 1GB pages */
     uint64_t paddr = 0;
     while (paddr < mem_end) {
-        /* Map 2MB chunks using PDPT 1GB pages initially,
-         * then fall back to 4KB pages */
         vmm_map(paddr, paddr,
                 PTE_PRESENT | PTE_WRITABLE); /* Kernel-only, no user */
 
@@ -225,7 +200,7 @@ void vmm_init(uint64_t mem_end) {
     }
 
     /* 4. Store kernel PML4 pointer for later use */
-    ::kernel_pml4 = kernel_pml4;
+    kernel_pml4 = kernel_pml4; /* Actually this is already global */
 }
 
 /* 
