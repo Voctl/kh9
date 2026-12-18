@@ -36,6 +36,12 @@
  * Defined in vmm.c - 4-level page table for the kernel.
  * Used by vmm_map(), vmm_get_phys(), and vmm_enable_paging().
  */
+/* 
+ * Kernel PML4 page directory base.
+ * Defined in vmm.c - 4-level page table for the kernel.
+ * Used by vmm_map(), vmm_get_phys(), and vmm_enable_paging().
+ * Read with read_cr3(), written with write_cr3().
+ */
 extern uint64_t kernel_pml4[512];
 
 /* Initialize virtual memory mapping */
