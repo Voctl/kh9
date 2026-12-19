@@ -1,5 +1,6 @@
 [bits 64]
 global switch_context
+global enter_ring3
 section .text
 switch_context:
     ; save rflags and general regs
@@ -42,3 +43,13 @@ switch_context:
     popfq
     ; return to new proc entryp
     ret
+
+; enter_ring3(entry, user_rsp): build an iretq frame and drop
+; to ring3. never returns, user code leaves via the exit syscall.
+enter_ring3:
+    push 0x23   ; user data selector
+    push rsi    ; user rsp
+    push 0x202  ; rflags: interrupts on
+    push 0x1B   ; user code selector
+    push rdi    ; user rip
+    iretq

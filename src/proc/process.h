@@ -58,6 +58,7 @@ struct proc {
 
 // Switch context between processes
 extern void switch_context(U64 *prev_sp, U64 *next_sp);
+extern void enter_ring3(U64 entry, U64 user_rsp);
 
 extern struct proc procs[PROCS_MAX];
 extern struct proc *currentp;
