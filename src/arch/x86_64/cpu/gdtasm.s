@@ -92,6 +92,9 @@ IRQ 13, 45
 IRQ 14, 46
 IRQ 15, 47
 
+; syscall from ring3: int 0x80
+ISR_NOERRCODE 128
+
 isr_common_stub:
     push rax
     push rbx

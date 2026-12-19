@@ -20,6 +20,7 @@ void idt_set_gate(U8 num, U64 base, U16 sel, U8 flags) {
 }
 
 extern void *isr_stub_table[]; // Assembly-dən gələn cədvəl
+extern void isr128();
 
 
 static void pic_remap() {
@@ -48,6 +49,7 @@ void idt_init() {
   for (int i = 0; i < 48; i++) {
     idt_set_gate(i, (U64)isr_stub_table[i], 0x08, 0x8E);
   }
+  idt_set_gate(0x80, (U64)isr128, 0x08, 0xEE); /* syscall, callable from ring3 */
   pic_remap();
   load_idt((U64)&idtr);
 }
