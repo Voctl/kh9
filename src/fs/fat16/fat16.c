@@ -242,19 +242,21 @@ static U32 next_cluster(U32 cluster)
     return (U32)sector[offset_in_sector] | ((U32)sector[offset_in_sector + 1] << 8);
 }
 
-I64 fat16_read(const char *name, U8 *buffer, U32 buffer_size)
+I64 fat16_read_at(const char *name, U8 *buffer, U32 buffer_size, U32 offset)
 {
     fat16_dirent_t entry;
-    U32 cluster, bytes_left, bytes_written;
+    U32 cluster, bytes_left, bytes_written, skip;
 
     if (!ready) return -1;
     if (find_entry(name, &entry) != 0) return -1;
+    if (offset >= entry.file_size) return 0;
 
     cluster       = entry.first_cluster;
-    bytes_left    = entry.file_size;
+    bytes_left    = entry.file_size - offset;
     bytes_written = 0;
+    skip          = offset;
 
-    if (bytes_left > buffer_size) return -1; /* caller's buffer too small */
+    if (bytes_left > buffer_size) bytes_left = buffer_size;
 
     while (cluster >= 0x0002 && cluster < 0xFFF8 && bytes_left > 0) {
         U32 lba = first_data_sector + (cluster - 2) * sectors_per_cluster;
@@ -262,17 +264,31 @@ I64 fat16_read(const char *name, U8 *buffer, U32 buffer_size)
 
         for (sec = 0; sec < sectors_per_cluster && bytes_left > 0; sec++) {
             U8 sector[SECTOR_SIZE];
-            U32 chunk = (bytes_left < SECTOR_SIZE) ? bytes_left : SECTOR_SIZE;
+            U32 chunk;
 
             if (ata_read_sector(lba + sec, sector) != 0) return -1;
 
-            memcpy((void *)(buffer + bytes_written), sector, chunk);
+            if (skip >= SECTOR_SIZE) { /* still skipping towards offset */
+                skip -= SECTOR_SIZE;
+                continue;
+            }
+
+            chunk = SECTOR_SIZE - skip;
+            if (chunk > bytes_left) chunk = bytes_left;
+
+            memcpy((void *)(buffer + bytes_written), sector + skip, chunk);
             bytes_written += chunk;
             bytes_left    -= chunk;
+            skip           = 0;
         }
 
         cluster = next_cluster(cluster);
     }
 
     return (I64)bytes_written;
+}
+
+I64 fat16_read(const char *name, U8 *buffer, U32 buffer_size)
+{
+    return fat16_read_at(name, buffer, buffer_size, 0);
 }
