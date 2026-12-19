@@ -1,6 +1,6 @@
 /*Its the simple cpp project
  *for RPN calculator
- *of Khazar hobby OS project */
+ *of kh9 hobby OS project */
 
 extern "C" {
 #include "types.h"

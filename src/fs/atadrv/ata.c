@@ -6,7 +6,7 @@
  *my dear friend - Kanan Majidzada :mwah:
  *and yeah I am Divine Intellect*/
 /*Btw its not just copypasta i did some modification on this driver
- *for KhazarOS and, yeah, its working cool asf :D */
+ *for kh9 and, yeah, its working cool asf :D */
 
 
 #include "types.h"

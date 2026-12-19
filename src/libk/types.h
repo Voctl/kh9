@@ -1,7 +1,7 @@
 #ifndef TYPINT_H
 #define TYPINT_H
 
-/* KhazarOS types */
+/* kh9 types */
 
 #define I8 signed char
 #define U8 unsigned char

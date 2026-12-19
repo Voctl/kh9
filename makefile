@@ -52,10 +52,10 @@ $(KERNEL_BIN): $(OBJS) src/boot/link.ld
 iso: $(KERNEL_BIN)
 	@mkdir -p $(ISO_DIR)/boot/grub
 	cp $(KERNEL_BIN) $(ISO_KERNEL)
-	grub-mkrescue -o khazar.iso $(ISO_DIR)
+	grub-mkrescue -o kh9.iso $(ISO_DIR)
 
 run: iso
-	qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 2048 -boot d -cdrom khazar.iso -hda disk.img -vga virtio -display gtk,gl=on  -audiodev alsa,id=speaker -machine pc,pcspk-audiodev=speaker
+	qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 2048 -boot d -cdrom kh9.iso -hda disk.img -vga virtio -display gtk,gl=on  -audiodev alsa,id=speaker -machine pc,pcspk-audiodev=speaker
 clean:
 	rm -rf $(BUILD)
-	rm -f khazar.iso
+	rm -f kh9.iso

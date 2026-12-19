@@ -77,7 +77,7 @@ static U0 fetch(U0) {
   I32 info_col = 28;
   I32 i;
 
-  write_at((STR8_C) "  KhazarOS", COLOR_LIGHT_GREEN, 0, base_row);
+  write_at((STR8_C) "  kh9", COLOR_LIGHT_GREEN, 0, base_row);
 
   for (i = 0; i < LOGO_LINES; i++) {
     write_at(logo_lines[i], COLOR_WHITE, logo_col, start_row + i);
@@ -96,13 +96,13 @@ static U0 fetch(U0) {
   I32 row = start_row + 1;
 
   write_at((STR8_C) "OS", COLOR_DARK_GREY, info_col, row);
-  write_at((STR8_C) "KhazarOS", COLOR_WHITE, info_col + 9, row);
+  write_at((STR8_C) "kh9", COLOR_WHITE, info_col + 9, row);
 
   write_at((STR8_C) "Kernel", COLOR_DARK_GREY, info_col, row + 1);
   write_at((STR8_C) "v1.0.0", COLOR_WHITE, info_col + 9, row + 1);
 
   write_at((STR8_C) "Shell", COLOR_DARK_GREY, info_col, row + 2);
-  write_at((STR8_C) "khazar", COLOR_WHITE, info_col + 9, row + 2);
+  write_at((STR8_C) "kh9", COLOR_WHITE, info_col + 9, row + 2);
 
   write_at((STR8_C) "RAM", COLOR_DARK_GREY, info_col, row + 4);
   write_num_at(total_mb, COLOR_WHITE, info_col + 9, row + 4);

@@ -51,7 +51,7 @@ U0 shell(U0){
     keyboard_init();
     clear();
     putstr((STR8_C)"Welcome to ");
-    putstr_color((STR8_C)"KhazarOS\n", COLOR_GREEN);
+    putstr_color((STR8_C)"kh9\n", COLOR_GREEN);
     putstr((STR8_C)"If you want to see commands, type ");
     putstr_color((STR8_C)"'help'\n", COLOR_RED);
     putstr_color((STR8_C)"~# ", COLOR_GREEN);

@@ -113,7 +113,7 @@ void kernel_main(U64 multiboot_addr) {
   nsound();
   sleep(100);
   clear();
-  const char *logo = "KhazarOS";
+  const char *logo = "kh9";
   I32 offset = get_offset(35, 11);
   for (int i = 0; logo[i] != '\0'; i++) {
     sleep(100);
