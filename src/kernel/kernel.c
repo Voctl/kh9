@@ -14,6 +14,7 @@
 #include "../include/shell.h"
 #include "../graphics/frambuffer.h"
 #include "proc/process.h"
+#include "../user/hello_blob.h"
 #include "../fs/atadrv/ata.h"
 #include "../fs/fat16/fat16.h"
 
@@ -36,6 +37,33 @@ extern U8 end; /* the symbol defined in link.ld
 /* } */
 
 
+
+extern U64 p2_table[]; /* loader.s: 2MiB huge pages over the first 4GiB */
+static U64 ring3_code, ring3_stack;
+
+static U0 user_map(U64 phys) {
+    /* boot tables use 2MiB pages, so flipping USER below makes
+     * the whole 2MiB chunk user-accessible. crude, but enough
+     * until the vmm owns per-page tables. */
+    p2_table[phys >> 21] |= 4;
+    U64 cr3;
+    asm volatile("mov %%cr3, %0" : "=r"(cr3));
+    asm volatile("mov %0, %%cr3" :: "r"(cr3)); /* reload to flush the tlb */
+}
+
+static U0 ring3_entry(U0) {
+    enter_ring3(ring3_code, ring3_stack + 0x1000);
+}
+
+static U0 start_ring3_demo(U0) {
+    ring3_code = pmm_alloc();
+    ring3_stack = pmm_alloc();
+    if (!ring3_code || !ring3_stack) return;
+    memcpy((void *)ring3_code, hello_blob, sizeof(hello_blob));
+    user_map(ring3_code);
+    user_map(ring3_stack);
+    createp((U64)ring3_entry);
+}
 
 void kernel_main(U64 multiboot_addr) {
   clear();
@@ -156,6 +184,7 @@ void kernel_main(U64 multiboot_addr) {
   next_pid = 2; /* procs[0] already took pid 1 */
   /* createp((U64)task_a); */
   /* createp((U64)task_b); */
+  start_ring3_demo();
   yield();
 
   sleep(100);

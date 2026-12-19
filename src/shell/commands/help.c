@@ -4,7 +4,7 @@
 
 U0 cmd_help(char *args) {
   (U0) args;
-  putstr_color((STR8_C) "\nhelp  - LISTING FUNCTIONS\n", COLOR_RED);
+  putstr_color((STR8_C) "help  - LISTING FUNCTIONS\n", COLOR_RED);
   putstr_color((STR8_C) "version - SHOWS THE VERSION OF KERNEL\n", COLOR_LIGHT_BLUE);
   putstr_color((STR8_C) "fetch   - MINIMAL FETCH APP\n", COLOR_LIGHT_BLUE);
   putstr_color((STR8_C) "halt    - HALTING KERNEL\n", COLOR_WHITE);
