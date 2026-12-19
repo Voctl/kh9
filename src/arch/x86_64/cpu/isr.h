@@ -31,6 +31,7 @@ typedef void (*isr_t)(registers_t *);
 
 void isr_handler(registers_t *regs);
 void irq_handler(registers_t *regs);
+void syscall_handler(registers_t *regs);
 
 void register_interrupt_handler(U8 n, isr_t handler);
 
