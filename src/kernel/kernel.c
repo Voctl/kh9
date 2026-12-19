@@ -21,19 +21,19 @@ extern U8 end; /* the symbol defined in link.ld
                 * as the end of the kernel as "end = ."*/
 
 /* test tasks so we can see the scheduler actually switch */
-void task_a(void) {
-    while (1) {
-        putstr_color((STR8_C)"[TASK A] running\n", COLOR_LIGHT_CYAN);
-        sleep(2000);
-    }
-}
+/* void task_a(void) { */
+/*     while (1) { */
+/*         putstr_color((STR8_C)"[TASK A] running\n", COLOR_LIGHT_CYAN); */
+/*         sleep(2000); */
+/*     } */
+/* } */
 
-void task_b(void) {
-    while (1) {
-        putstr_color((STR8_C)"[TASK B] running\n", COLOR_LIGHT_MAGENTA);
-        sleep(2000);
-    }
-}
+/* void task_b(void) { */
+/*     while (1) { */
+/*         putstr_color((STR8_C)"[TASK B] running\n", COLOR_LIGHT_MAGENTA); */
+/*         sleep(2000); */
+/*     } */
+/* } */
 
 
 
