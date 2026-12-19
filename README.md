@@ -1,5 +1,7 @@
 # kh9
 
+![fetch](docs/fetch.png)
+
 To build kh9, clone the repository using `git clone https://github.com/Voctl/kh9.git` and enter the project directory with `cd kh9`. The build environment requires GNU Make, GCC, G++, NASM, GNU Binutils, GRUB 2 with Multiboot2 support, and Xorriso. Run `make iso` to compile the kernel, link the resulting objects, and generate the bootable `kh9.iso` image. To launch the system in QEMU, run `make run`. The default configuration uses two virtual CPUs, 2 GiB of memory, KVM acceleration, and the repository's `disk.img` as a virtual hard disk. To remove generated build artifacts, run `make clean`.
 
 kh9 is an independent hobby operating system for the x86-64 architecture, written primarily in C and C++, with assembly used for architecture-specific operations. It is developed from scratch as an exploration of operating system design, low-level programming, and computer architecture. The project is not based on Linux or BSD and maintains its own kernel, boot process, memory management, hardware interfaces, and system components.
@@ -23,5 +25,3 @@ kh9 can be built from source on a Linux development environment with GNU Make, G
 QEMU is the recommended environment for experimenting with kh9. The project is experimental and is not intended for production systems or everyday use. Its current implementation has limitations, and hardware compatibility outside the virtualized development environment should not be assumed.
 
 The ATA PIO driver includes code adapted from CDos-x86 by Kanan Majidzada, with attribution retained in the original source file. kh9 is distributed under the GNU General Public License, version 3. The complete license is available in the repository's LICENSE file.
-
-![fetch](docs/fetch.png)
