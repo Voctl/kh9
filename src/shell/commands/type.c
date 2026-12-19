@@ -1,37 +1,36 @@
 #include "commands.h"
 #include "types.h"
 #include "vga.h"
-#include "../../fs/fat16/fat16.h"
+#include "../../fs/vfs.h"
 
-#define TYPE_BUF_SIZE 8192
-
-/* static, not a stack local: the kernel stack is only 4096 bytes total
- * (KERNEL_STACK_SIZE in loader.s), so an 8KB local array here would
- * silently overflow it. */
-static U8 type_buf[TYPE_BUF_SIZE];
+/* static, not a stack local: the kernel stack is only 4096 bytes total */
+static U8 buf[512];
 
 U0 cmd_type(char *args)
 {
-    I64 n;
+    I64 fd, n;
 
     if (!args || !*args) {
         putstr_color((STR8_C) " [ ERROR ] ", COLOR_RED);
-        putstr((STR8_C) "usage: type <filename>\n");
+        putstr((STR8_C) "usage: cat <filename>\n");
         return;
     }
 
-    /* leave room for our own null terminator */
-    n = fat16_read(args, type_buf, TYPE_BUF_SIZE - 1);
+    fd = vfs_open(args);
+    if (fd < 0) {
+        putstr_color((STR8_C) " [ ERROR ] ", COLOR_RED);
+        putstr((STR8_C) "file not found: ");
+        putstr((STR8_C)args);
+        return;
+    }
+
+    while ((n = vfs_read(fd, buf, sizeof(buf))) > 0) {
+        vfs_write(1, buf, (U32)n); /* 1 = stdout */
+    }
+    vfs_close(fd);
 
     if (n < 0) {
         putstr_color((STR8_C) " [ ERROR ] ", COLOR_RED);
-        putstr((STR8_C) "file not found or too large: ");
-        putstr((STR8_C)args);
-        putstr((STR8_C) "\n");
-        return;
+        putstr((STR8_C) "read failed\n");
     }
-
-    type_buf[n] = '\0';
-    putstr((STR8_C)type_buf);
-    putstr((STR8_C) "\n");
 }
