@@ -69,7 +69,11 @@ U0 shell(U0){
 
                 lenofcm = 0;
                 offshit = 0;
-                putstr((STR8_C)"\n");
+                /* most handlers already end with \n; only add one
+                 * if the cursor is not at the start of a line */
+                if (((cursor_get() / 2) % VGA_COLS) != 0) {
+                    putstr((STR8_C)"\n");
+                }
                 putstr_color((STR8_C)"~# ", COLOR_GREEN);
                 continue;
             } else if (key == '\b') {
