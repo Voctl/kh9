@@ -154,8 +154,8 @@ void kernel_main(U64 multiboot_addr) {
   procs[0].state = PROC_RUNNING;
   currentp = &procs[0];
   next_pid = 2; /* procs[0] already took pid 1 */
-  createp((U64)task_a);
-  createp((U64)task_b);
+  /* createp((U64)task_a); */
+  /* createp((U64)task_b); */
   yield();
 
   sleep(100);
