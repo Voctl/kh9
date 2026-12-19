@@ -23,3 +23,5 @@ kh9 can be built from source on a Linux development environment with GNU Make, G
 QEMU is the recommended environment for experimenting with kh9. The project is experimental and is not intended for production systems or everyday use. Its current implementation has limitations, and hardware compatibility outside the virtualized development environment should not be assumed.
 
 The ATA PIO driver includes code adapted from CDos-x86 by Kanan Majidzada, with attribution retained in the original source file. kh9 is distributed under the GNU General Public License, version 3. The complete license is available in the repository's LICENSE file.
+
+![fetch](docs/fetch.png)
