@@ -22,7 +22,13 @@ void register_interrupt_handler(U8 n, isr_t handler) {
   interrupt_handlers[n] = handler;
 }
 
+void syscall_handler(registers_t *regs);
+
 void isr_handler(registers_t *regs) {
+  if (regs->int_no == 0x80) {
+    syscall_handler(regs);
+    return;
+  }
   putstr((STR8_C)"[ ERROR ] ");
   puthex(regs->int_no);
   putstr((STR8_C)"\n");
