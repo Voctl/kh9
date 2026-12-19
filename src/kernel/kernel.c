@@ -20,23 +20,20 @@
 extern U8 end; /* the symbol defined in link.ld
                 * as the end of the kernel as "end = ."*/
 
-/* [ TEST ] TASKS TEST IMPLEMENTATION
+/* test tasks so we can see the scheduler actually switch */
 void task_a(void) {
     while (1) {
         putstr_color((STR8_C)"[TASK A] running\n", COLOR_LIGHT_CYAN);
-        sleep(50);
-        yield(); // task b
+        sleep(2000);
     }
 }
 
 void task_b(void) {
     while (1) {
         putstr_color((STR8_C)"[TASK B] running\n", COLOR_LIGHT_MAGENTA);
-        sleep(50);
-        yield(); // task a
+        sleep(2000);
     }
 }
- [ TEST ] TASKS TEST IMPLEMENTATION */
 
 
 
@@ -151,6 +148,15 @@ void kernel_main(U64 multiboot_addr) {
   pmm_stats();
   beep();
   proc_init(); // init procs array
+
+  /* the shell runs as procs[0] so the timer can switch away
+   * from it and back. first yield() saves this stack into it. */
+  procs[0].state = PROC_RUNNING;
+  currentp = &procs[0];
+  next_pid = 2; /* procs[0] already took pid 1 */
+  createp((U64)task_a);
+  createp((U64)task_b);
+  yield();
 
   sleep(100);
   shell();

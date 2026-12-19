@@ -12,9 +12,6 @@ I64 next_pid = 1;
 #define PRIO_QUEUES PRIO_MAX
 struct proc *run_queues[PRIO_QUEUES];
 
-/* Current scheduling priority */
-I64 current_priority = 0;
-
 /* Initialize process table */
 U0 proc_init(U0)
 {
@@ -104,65 +101,15 @@ U0 yield(U0)
 {
     struct proc *next = 0;
     int i;
-    int idx;
-    I64 startpid;
+    int cur = currentp ? (int)(currentp - procs) : -1;
 
-    /* If no current process, pick any runnable process */
-    if (!currentp) {
-        for (i = 0; i < PRIO_QUEUES; i++) {
-            if (run_queues[i]) {
-                next = run_queues[i];
-                break;
-            }
-        }
-    } else {
-        /* Multi-level round-robin scheduling */
-        startpid = currentp ? currentp->pid : 0;
-
-        /* First, try to find another process at the same priority */
-        if (currentp) {
-            /* Look for next runnable process at same priority */
-            i = 0;
-            while (i < PROCS_MAX) {
-                idx = (startpid - 1 + i) % PROCS_MAX;
-                if (idx < 0)
-                    idx += PROCS_MAX;
-                if (procs[idx].state == PROC_RUNNABLE &&
-                    procs[idx].priority == current_priority &&
-                    &procs[idx] != currentp) {
-                    next = &procs[idx];
-                    break;
-                }
-                i++;
-            }
-        }
-
-        /* If nothing at same priority, try lower priorities (aging) */
-        if (!next) {
-            int p;
-            for (p = current_priority - 1; p >= 0; p--) {
-                for (i = 0; i < PROCS_MAX; i++) {
-                    if (procs[i].state == PROC_RUNNABLE &&
-                        procs[i].priority == p) {
-                        /* Age: promote to current priority */
-                        procs[i].priority = current_priority;
-                        next = &procs[i];
-                        break;
-                    }
-                }
-                if (next)
-                    break;
-            }
-        }
-
-        /* Last resort: any runnable process */
-        if (!next) {
-            for (i = 0; i < PROCS_MAX; i++) {
-                if (procs[i].state == PROC_RUNNABLE) {
-                    next = &procs[i];
-                    break;
-                }
-            }
+    /* plain round-robin over the proc slots for now.
+     * priorities are recorded but not enforced yet. */
+    for (i = 1; i <= PROCS_MAX; i++) {
+        int idx = (cur + i + PROCS_MAX) % PROCS_MAX;
+        if (procs[idx].state == PROC_RUNNABLE && &procs[idx] != currentp) {
+            next = &procs[idx];
+            break;
         }
     }
 
@@ -177,14 +124,8 @@ U0 yield(U0)
     currentp->sleep_ticks = 0;
 
     if (prev) {
-        if (prev->state == PROC_RUNNING) {
+        if (prev->state == PROC_RUNNING)
             prev->state = PROC_RUNNABLE;
-            /* Put back at appropriate priority queue */
-            if (prev->next)
-                prev->next = run_queues[prev->priority];
-            else
-                run_queues[prev->priority] = prev;
-        }
         switch_context(&prev->sp, &next->sp);
     } else {
         U64 dummy_sp;

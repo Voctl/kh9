@@ -59,6 +59,10 @@ struct proc {
 // Switch context between processes
 extern void switch_context(U64 *prev_sp, U64 *next_sp);
 
+extern struct proc procs[PROCS_MAX];
+extern struct proc *currentp;
+extern I64 next_pid;
+
 /* Process functions */
 U0 proc_init(U0);
 struct proc *createp(U64 entryp);

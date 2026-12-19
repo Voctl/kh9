@@ -1,5 +1,6 @@
 #include "pit.h"
 #include "../../arch/x86_64/cpu/isr.h"
+#include "../../proc/process.h"
 #include "types.h"
 #include "vga.h"
 #include "../../arch/x86_64/port_io.h"
@@ -7,7 +8,13 @@
 U32 volatile tick = 0;
 U32 timer_frequency = 0;
 
-static void timer_callback(registers_t *regs) { (U0)regs; tick++; }
+static void timer_callback(registers_t *regs) {
+  (U0)regs;
+  tick++;
+  byte_o(0x20, 0x20); /* EOI now: yield() below may switch us out
+                         before irq_handler gets to send it */
+  if (currentp) yield();
+}
 
 void init_timer(U32 frequency) {
   timer_frequency = frequency;
