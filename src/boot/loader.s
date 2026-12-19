@@ -1,5 +1,6 @@
 global loader
 global p4_table
+global p2_table
 global kernel_stack
 extern kernel_main
 extern _bss_start

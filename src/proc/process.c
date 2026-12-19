@@ -1,4 +1,5 @@
 #include "process.h"
+#include "../arch/x86_64/cpu/gdt.h"
 #include "types.h"
 
 /* Global process table */
@@ -122,6 +123,10 @@ U0 yield(U0)
 
     /* Reset time quantum for the new process */
     currentp->sleep_ticks = 0;
+
+    /* ring3 -> ring0 goes through tss.rsp0, keep it on the
+     * incoming proc's kernel stack */
+    tss.rsp0 = (U64)&next->stack[STACK_SIZE];
 
     if (prev) {
         if (prev->state == PROC_RUNNING)
