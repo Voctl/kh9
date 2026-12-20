@@ -1,73 +1,9 @@
-# changelog
+# Changelog
 
-All notable changes to this project will be documented in this file.
+## v1.1.0 - 2026-12-20
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
-
-# [0.0.0] - 2026/07/29
-
-- Added changelog.md
-- nothng else
-
-# [0.0.1] - 2026/08/02
-
-- README fixed
-- Fixed the bug of issue #6 (thanks for that report to gitduck6)
-
-# [0.0.1] - 2026/08/03
-
-- First stable release
-- Added reason of use release to README
-
-# [Unreleased] - 2026/08/06-07
-
-- Kernel Allocator bug is fixed
-- Left and Rigth memory block merge feature in kernel allocator
-- [CRITIC] "end" var bug fixed in kernel
-- [ADD] "added proc/tasks"
-
-# [Unreleased] - 2026/08/12
-
-*  Added
-- Process Management: Implemented `proc_init`, `createp`, and `yield` for basic Round-Robin process scheduling (`src/proc/process.c`, `src/proc/process.h`)
-- Context Switching
-- Kernel Multitasking Test: Integrated `task_a` and `task_b` in `kernel.c` to test context switch shi
-
-* Removed
-- Removed legacy process files (`src/proc/task.c`, `src/proc/task.h`).
-
-# [0.0.2] - 2026/08/17
-
-* Added
-- Issue #7: Implemented fundamental task representation in `src/proc/process.h` and `process.c`
-- Added process states (`PROC_READY`, `PROC_RUNNING`, `PROC_SLEEPING`, `PROC_ZOMBIE`)
-- Added x86_64 `struct context` matching `switch.s` registers
-- Added `proc_exit` function to prevent kernel crash when task functions return
-- Added `sleep_ticks`, `exit_code`, `name[16]` and `next` pointer to `proc struct`
-
-* Changed
-- Fixed state transitions in `yield()` (`PROC_RUNNING` <-> `PROC_RUNNABLE`)
-
-# [1.0.0] - 2026/10/17
-
-the "experimental kernel is done" release. since 0.0.2 this got a real
-disk + filesystem stack, a proper C library and a PMM that tells the
-truth about memory.
-
-* Added
-- Added Memmove - for copy memory area, the difference between strcmp is if the s > d just doing reverse write
-- Added Strlen - just for know the size of the string
-- Added Strncmp - for compare the part of string (as a number) which is given as `size_t n`, expect that, its just literally doing same shi as strcmp
-- Added ATA PIO driver (`src/fs/atadrv/ata.c`) with sector read/write
-- Added FAT16 reader (`src/fs/fat16/fat16.c`): BPB parsing, root dir listing, FAT chain walking and file reads
-- Added shell commands: `diskread`, `dir`, `cat`, `peek`
-
-* Changed
-- Fixed the "version" command of shell (now its showing as the real version, not "alpha")
-- Bumped the version to v1.0.0
-
-* Fixed
-- PMM is now initialized (multiboot2 mmap parsed) BEFORE the heap is reserved and before memory stats are printed. previously `nframes` was still 0 at that point, so the `[ MEMORY ]` map never printed, "Physical Memory" always reported 0 MB, and the heap range was never marked as used in the PMM
-- `kfree` no longer keeps a dead `rightmerge` flag (warning free build)
- 
+- Added a basic VFS and file descriptor handling.
+- Added a ring-3 demo with write, open, read, close and exit system calls.
+- Added an experimental four-level virtual memory manager.
+- Added user-pointer checks for system calls.
+- Fixed rebuilds when headers change.
