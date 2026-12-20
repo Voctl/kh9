@@ -30,13 +30,17 @@ LINK_OBJS = $(BUILD)/boot/loader.o $(OBJS_NO_LOADER)
 
 all: iso
 
+# every object depends on every header: no tracking which .c
+# includes what, rebuild-all is fine at this size
+HEADERS = $(shell find src -name '*.h') user/hello_blob.h
+
 # Rule to compile C files
-$(BUILD)/%.o: src/%.c
+$(BUILD)/%.o: src/%.c $(HEADERS)
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 # Rule to compile C++ files
-$(BUILD)/%.o: src/%.cpp
+$(BUILD)/%.o: src/%.cpp $(HEADERS)
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
