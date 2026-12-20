@@ -7,3 +7,20 @@
 - Added an experimental four-level virtual memory manager.
 - Added user-pointer checks for system calls.
 - Fixed rebuilds when headers change.
+
+## v1.0.0 - 2026-10-17
+
+- Added ATA PIO and FAT16 file reading.
+- Added disk and filesystem shell commands.
+- Fixed physical memory initialization and heap reservation.
+
+## v0.0.2 - 2026-08-17
+
+- Added process structures and states.
+- Added x86-64 context switching.
+- Fixed process state transitions.
+
+## v0.0.1 - 2026-08-03
+
+- Fixed README and issue #6.
+- First tagged release.
