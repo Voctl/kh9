@@ -10,6 +10,8 @@
 
 #define SHELL_INM 256
 
+extern U0 start_ring3_demo(U0); /* kernel.c: spawn it once, after the first prompt */
+
 static void execute_command(char *input)
 {
     char *args;
@@ -55,6 +57,8 @@ U0 shell(U0){
     putstr((STR8_C)"If you want to see commands, type ");
     putstr_color((STR8_C)"'help'\n", COLOR_RED);
     putstr_color((STR8_C)"~# ", COLOR_GREEN);
+
+    start_ring3_demo(); /* hello from ring3 shows up right after this prompt */
 
     while (1) {
         if (keyboard_poll_char(&key)) {

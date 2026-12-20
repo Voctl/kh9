@@ -14,7 +14,7 @@
 #include "../include/shell.h"
 #include "../graphics/frambuffer.h"
 #include "proc/process.h"
-#include "../user/hello_blob.h"
+#include "../../user/hello_blob.h"
 #include "../fs/atadrv/ata.h"
 #include "../fs/fat16/fat16.h"
 
@@ -38,13 +38,16 @@ extern U8 end; /* the symbol defined in link.ld
 
 
 
-extern U64 p2_table[]; /* loader.s: 2MiB huge pages over the first 4GiB */
+extern U64 p4_table[], p3_table[], p2_table[]; /* loader.s: 2MiB huge pages over the first 4GiB */
 static U64 ring3_code, ring3_stack;
 
 static U0 user_map(U64 phys) {
     /* boot tables use 2MiB pages, so flipping USER below makes
      * the whole 2MiB chunk user-accessible. crude, but enough
      * until the vmm owns per-page tables. */
+    /* USER has to be set at every level or the walk rejects it */
+    p4_table[0] |= 4;
+    p3_table[(phys >> 30) & 3] |= 4;
     p2_table[phys >> 21] |= 4;
     U64 cr3;
     asm volatile("mov %%cr3, %0" : "=r"(cr3));
@@ -55,7 +58,7 @@ static U0 ring3_entry(U0) {
     enter_ring3(ring3_code, ring3_stack + 0x1000);
 }
 
-static U0 start_ring3_demo(U0) {
+U0 start_ring3_demo(U0) {
     ring3_code = pmm_alloc();
     ring3_stack = pmm_alloc();
     if (!ring3_code || !ring3_stack) return;
@@ -178,13 +181,12 @@ void kernel_main(U64 multiboot_addr) {
   proc_init(); // init procs array
 
   /* the shell runs as procs[0] so the timer can switch away
-   * from it and back. first yield() saves this stack into it. */
+   * from it and back (its stack gets saved on the first switch) */
   procs[0].state = PROC_RUNNING;
   currentp = &procs[0];
   next_pid = 2; /* procs[0] already took pid 1 */
   /* createp((U64)task_a); */
   /* createp((U64)task_b); */
-  start_ring3_demo();
   yield();
 
   sleep(100);

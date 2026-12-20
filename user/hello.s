@@ -2,7 +2,7 @@
 ; flat binary, org 0, only rip-relative addressing is used
 ; so it runs wherever it gets loaded.
 ; regenerate the blob with:
-;   nasm -f bin src/user/hello.s -o /tmp/hello.bin
+;   nasm -f bin user/hello.s -o /tmp/hello.bin
 ;   xxd -i /tmp/hello.bin  (then rename the array, see hello_blob.h)
 
 bits 64
