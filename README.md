@@ -1,27 +1,28 @@
 # kh9
 
-![fetch](docs/fetch.png)
+kh9 is an experimental x86-64 operating system written in C, C++ and Assembly. It boots through GRUB 2 using Multiboot2.
 
-To build kh9, clone the repository using `git clone https://github.com/Voctl/kh9.git` and enter the project directory with `cd kh9`. The build environment requires GNU Make, GCC, G++, NASM, GNU Binutils, GRUB 2 with Multiboot2 support, and Xorriso. Run `make iso` to compile the kernel, link the resulting objects, and generate the bootable `kh9.iso` image. To launch the system in QEMU, run `make run`. The default configuration uses two virtual CPUs, 2 GiB of memory, KVM acceleration, and the repository's `disk.img` as a virtual hard disk. To remove generated build artifacts, run `make clean`.
+Current components:
+- GDT, IDT, interrupt handling and PIC
+- Physical memory allocator and kernel heap
+- VGA text output, PS/2 keyboard, PIT and PC speaker
+- ATA PIO and an experimental FAT16 reader
+- Kernel shell and a basic VFS
+- Early process switching and a ring-3 demo
+- Experimental four-level virtual memory manager
 
-kh9 is an independent hobby operating system for the x86-64 architecture, written primarily in C and C++, with assembly used for architecture-specific operations. It is developed from scratch as an exploration of operating system design, low-level programming, and computer architecture. The project is not based on Linux or BSD and maintains its own kernel, boot process, memory management, hardware interfaces, and system components.
+## Build
 
-The system boots through GRUB using the Multiboot2 protocol. Its initial loader establishes the environment required for x86-64 long mode, prepares the initial page tables, enables paging, configures the processor's execution environment, and transfers control to the kernel. The kernel performs its own initialization, including the Global Descriptor Table, Interrupt Descriptor Table, interrupt service routines, and Programmable Interrupt Controller configuration. Hardware interrupts are used for keyboard input and timer events, providing the foundation for further kernel development.
+Requires GNU Make, GCC, G++, NASM, GNU Binutils, GRUB 2 with Multiboot2 support, Xorriso and QEMU.
 
-Memory management is handled internally by the kernel. The Physical Memory Manager parses the memory map supplied by the bootloader and uses a bitmap to track physical page frames, allowing the kernel to allocate and release physical memory. A separate kernel heap provides dynamic allocation through a boundary-tag allocator, with support for splitting and merging memory blocks. These components form the basis of the kernel's memory management infrastructure.
+```sh
+make iso
+make run
+make clean
+```
 
-Hardware interaction is implemented through architecture-specific interfaces and individual drivers. The current system includes VGA text-mode output, configurable 80×25 and 80×50 display modes, PS/2 keyboard input, Programmable Interval Timer support, and PC speaker output. The kernel also recognizes framebuffer information supplied by Multiboot2 and exposes low-level x86 port I/O operations for direct hardware communication.
+`make run` starts QEMU with `disk.img`, 2 vCPUs and 2 GiB of memory.
 
-Storage support is built around an ATA PIO driver and an experimental FAT16 implementation. The ATA interface provides sector-level disk read and write operations. On top of it, the FAT16 implementation handles filesystem initialization, BIOS Parameter Block parsing, root-directory traversal, file lookup, and file reading. The current filesystem implementation is intentionally limited and does not provide complete FAT16 compatibility, long filename support, or directory traversal.
+kh9 is experimental. Use QEMU; hardware support and user-space functionality are limited.
 
-kh9 includes a small interactive command-line shell that runs directly inside the kernel. It provides basic system utilities for inspecting memory, accessing disk sectors, displaying system information, interacting with the FAT16 filesystem, and controlling available hardware features. Keyboard input is handled through the kernel's PS/2 driver, with basic editing and cursor navigation. Shell commands execute in kernel context rather than as independent user-space applications.
-
-The repository also contains experimental process-management code, including process structures, kernel stacks, scheduling primitives, and an x86-64 context-switching implementation. These components represent ongoing work rather than a complete multitasking environment. kh9 does not currently provide a general-purpose user-space runtime, a complete scheduling subsystem, POSIX compatibility, or a networking stack.
-
-The project is intended to remain understandable and suitable for studying the implementation details of an operating system. Its development focuses on understanding the mechanisms behind kernels instead of building upon an existing general-purpose operating system. Architectural decisions, memory management, interrupt handling, and hardware interfaces are implemented at the kernel level, keeping the relationship between software and hardware explicit.
-
-kh9 can be built from source on a Linux development environment with GNU Make, GCC, G++, NASM, GNU Binutils, GRUB utilities, and the tools required to generate a bootable ISO image. Running make iso compiles and links the kernel and produces kh9.iso. The repository includes a QEMU run target that launches the resulting image with two virtual CPUs, 2 GiB of memory, and the included disk image. The default configuration uses KVM acceleration, a GTK display, and ALSA audio support. Generated build artifacts can be removed using make clean.
-
-QEMU is the recommended environment for experimenting with kh9. The project is experimental and is not intended for production systems or everyday use. Its current implementation has limitations, and hardware compatibility outside the virtualized development environment should not be assumed.
-
-The ATA PIO driver includes code adapted from CDos-x86 by Kanan Majidzada, with attribution retained in the original source file. kh9 is distributed under the GNU General Public License, version 3. The complete license is available in the repository's LICENSE file.
+Licensed under GPL-3.0.
