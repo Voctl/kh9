@@ -9,5 +9,5 @@ static U0 kh9(U0){
 U0 cmd_version(char *args){
     (U0)args;
     kh9();
-    putstr((STR8_C)" - kh9 v1.0.0\n");
+    putstr((STR8_C)" - kh9 v1.1.0\n");
 }
