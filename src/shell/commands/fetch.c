@@ -7,8 +7,8 @@
 /* little waving kh9 flag */
 static const U8 *logo_lines[] = {
     (STR8_C) "\\`-______,----__",
-    (STR8_C) "   \\  kh9   __,---`_",
-    (STR8_C) "    \\       `.____",
+    (STR8_C) "   \\        __,---`_",
+    (STR8_C) "    \\   kh9 `.____",
     (STR8_C) "     \\-______,----`-",
     (STR8_C) "      \\",
     (STR8_C) "       \\",
