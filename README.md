@@ -1,28 +1,23 @@
-# kh9
+kh9 
 
-kh9 is an experimental x86-64 operating system written in C, C++ and Assembly. It boots through GRUB 2 using Multiboot2.
+![fetch](docs/fetch.png)
 
-Current components:
-- GDT, IDT, interrupt handling and PIC
-- Physical memory allocator and kernel heap
-- VGA text output, PS/2 keyboard, PIT and PC speaker
-- ATA PIO and an experimental FAT16 reader
-- Kernel shell and a basic VFS
-- Early process switching and a ring-3 demo
-- Experimental four-level virtual memory manager
+kh9 is an experimental x86-64 operating system written in c,
+c++ and assembly. it boots through grub 2 using multiboot2.
 
-## Build
+the kernel includes interrupt handling, physical memory
+management, a kernel heap, vga text output, ps/2 keyboard
+support, ata pio, a basic vfs and shell, process switching
+and an experimental virtual memory manager.
 
-Requires GNU Make, GCC, G++, NASM, GNU Binutils, GRUB 2 with Multiboot2 support, Xorriso and QEMU.
+if u want to building and running kh9
+you will need gnu make, gcc, g++, nasm, gnu binutils,
+grub 2, xorriso and qemu.
 
-```sh
-make iso
-make run
-make clean
-```
+run "make iso" to build the image, or "make run" to
+build and start kh9 in qemu.
 
-`make run` starts QEMU with `disk.img`, 2 vCPUs and 2 GiB of memory.
+kh9 is experimental. hardware support and user-space
+functionality are limited.
 
-kh9 is experimental. Use QEMU; hardware support and user-space functionality are limited.
-
-Licensed under GPL-3.0.
+kh9 is licensed under the gpl-3.0.

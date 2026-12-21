@@ -3,21 +3,22 @@
  *of kh9 hobby OS project */
 
 extern "C" {
+#include "rpn/calc.h"
+#include "string.h"
 #include "types.h"
 #include "vga.h"
-#include "string.h"
-#include "rpn/calc.h"
 };
 
 #define STACK_MAX 32
 
-class Stack{
+class Stack {
 public:
-    Stack() : top(0) {}
-    void push(I64 value);
-    I64 pop();
-    bool empty() const;
+  Stack() : top(0) {}
+  void push(I64 value);
+  I64 pop();
+  bool empty() const;
+
 private:
-    I64 data[STACK_MAX];
-    int top;
+  I64 data[STACK_MAX];
+  int top;
 };
