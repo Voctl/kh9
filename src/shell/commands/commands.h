@@ -14,6 +14,7 @@ U0 speek(char *args);
 U0 cmd_diskread(char *args);
 U0 cmd_dir(char *args);
 U0 cmd_type(char *args);
+U0 cmd_undo(char *args); // 😒😅😅🫢🤤🥰🥹🤤🥹🤤😒🇺🇿😒🇺🇿🥺😱😄🤣🤡😇🫨😡🫢🤯🥵😡🤥🥵😍🫥🤤🤯🇺🇿
 STR8_C echo();
 
 
